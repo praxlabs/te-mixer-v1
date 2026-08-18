@@ -1,0 +1,296 @@
+:root {
+    --bg-color: #111111;
+    --enclosure-bg: #1e1e1e;
+    --panel-bg: #262626;
+    --te-orange: #ff4d00;
+    --text-main: #f0f0f0;
+    --text-muted: #888888;
+    --knob-bg: #333333;
+    --vu-green: #00e676;
+    --vu-yellow: #ffea00;
+    --vu-red: #ff1744;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+}
+
+/* Audio Source (Spotify Simulator) */
+.audio-source {
+    background: #151515;
+    border: 1px solid #333;
+    padding: 20px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.source-header {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+}
+
+audio {
+    width: 100%;
+    outline: none;
+}
+
+/* Mixer Enclosure */
+.mixer-enclosure {
+    background-color: var(--enclosure-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), 
+                inset 0 1px 1px rgba(255,255,255,0.1),
+                inset 0 -2px 5px rgba(0,0,0,0.4);
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+}
+
+.mixer-branding {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--te-orange);
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    font-weight: 700;
+}
+
+.mixer-panel {
+    background-color: var(--panel-bg);
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 30px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.panel-section {
+    display: flex;
+    gap: 25px;
+    align-items: flex-end;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.control-group label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+}
+
+/* Components */
+.led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #222;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+    margin-bottom: 20px;
+    transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+.led.active {
+    background-color: var(--te-orange);
+    box-shadow: 0 0 10px var(--te-orange), inset 0 1px 2px rgba(255,255,255,0.5);
+}
+
+.toggle-switch {
+    width: 24px;
+    height: 40px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+}
+
+.toggle-nub {
+    width: 20px;
+    height: 20px;
+    background: #555;
+    border-radius: 50%;
+    position: absolute;
+    left: 1px;
+    bottom: 1px;
+    transition: transform 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.2);
+}
+
+.toggle-switch.on .toggle-nub {
+    transform: translateY(-18px);
+}
+
+.jack {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #111;
+    border: 2px solid #444;
+    position: relative;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,1);
+}
+
+.jack::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #0a0a0a;
+}
+
+.jack.connected::after {
+    background: #333;
+    border: 2px solid #111;
+}
+
+/* Knobs */
+.knob-container {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.knob {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--knob-bg);
+    position: relative;
+    cursor: ns-resize;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.1),
+                inset 0 -2px 4px rgba(0,0,0,0.3),
+                0 2px 4px rgba(0,0,0,0.5);
+    transform: rotate(-135deg); /* Min position */
+}
+
+.knob.orange-knob {
+    background: var(--te-orange);
+}
+
+.knob-indicator {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 8px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+/* VU Meter */
+.vu-group {
+    margin-left: 20px;
+}
+
+.vu-meter {
+    display: flex;
+    gap: 4px;
+    background: #111;
+    padding: 6px;
+    border-radius: 4px;
+    border: 1px solid #333;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+    height: 44px; /* Align with knobs */
+    align-items: center;
+}
+
+.vu-segment {
+    width: 6px;
+    height: 24px;
+    background-color: #222;
+    border-radius: 1px;
+    transition: background-color 0.05s, box-shadow 0.05s;
+}
+
+.vu-segment.active.green {
+    background-color: var(--vu-green);
+    box-shadow: 0 0 5px var(--vu-green);
+}
+
+.vu-segment.active.yellow {
+    background-color: var(--vu-yellow);
+    box-shadow: 0 0 5px var(--vu-yellow);
+}
+
+.vu-segment.active.red {
+    background-color: var(--vu-red);
+    box-shadow: 0 0 5px var(--vu-red);
+}
+
+/* Screws */
+.screws {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+}
+
+.screw {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #333;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -1px 2px rgba(0,0,0,0.5);
+}
+
+.screw::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: 60%;
+    height: 2px;
+    background: #111;
+}
+
+.top-left { top: 15px; left: 15px; }
+.top-right { top: 15px; right: 15px; }
+.bottom-left { bottom: 15px; left: 15px; }
+.bottom-right { bottom: 15px; right: 15px; }

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TE AUDIO MIXER</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for TE-style typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Audio Source Player -->
+        <div class="audio-source">
+            <div class="source-header">AUDIO SOURCE (SPOTIFY SIMULATOR)</div>
+            <input type="file" id="audio-upload" accept="audio/*">
+            <audio id="audio-player" controls loop></audio>
+        </div>
+
+        <!-- The Mixer Hardware UI -->
+        <div class="mixer-enclosure">
+            <!-- Top Branding -->
+            <div class="mixer-branding">
+                <span class="brand-text">◎ TE MIXER · MX-16</span>
+                <span class="brand-rev">REV. A · 2026</span>
+            </div>
+
+            <div class="mixer-panel">
+                <!-- Power & IO Section -->
+                <div class="panel-section io-section">
+                    <div class="control-group">
+                        <div class="led power-led" id="power-led"></div>
+                        <label>PWR</label>
+                        <button class="toggle-switch" id="power-switch">
+                            <div class="toggle-nub"></div>
+                        </button>
+                    </div>
+                    <div class="control-group">
+                        <div class="jack" id="in-jack"></div>
+                        <label>IN</label>
+                    </div>
+                    <div class="control-group">
+                        <div class="jack" id="out-jack"></div>
+                        <label>OUT</label>
+                    </div>
+                </div>
+
+                <!-- EQ Section -->
+                <div class="panel-section eq-section">
+                    <div class="control-group">
+                        <div class="knob-container">
+                            <div class="knob" id="knob-bass" data-min="-15" data-max="15" data-val="0">
+                                <div class="knob-indicator"></div>
+                            </div>
+                        </div>
+                        <label>BASS</label>
+                    </div>
+                    <div class="control-group">
+                        <div class="knob-container">
+                            <div class="knob" id="knob-mid" data-min="-15" data-max="15" data-val="0">
+                                <div class="knob-indicator"></div>
+                            </div>
+                        </div>
+                        <label>MID</label>
+                    </div>
+                    <div class="control-group">
+                        <div class="knob-container">
+                            <div class="knob" id="knob-treble" data-min="-15" data-max="15" data-val="0">
+                                <div class="knob-indicator"></div>
+                            </div>
+                        </div>
+                        <label>TREBLE</label>
+                    </div>
+                </div>
+
+                <!-- Volume/Balance & VU Meter -->
+                <div class="panel-section master-section">
+                    <div class="control-group">
+                        <div class="knob-container">
+                            <div class="knob" id="knob-balance" data-min="-1" data-max="1" data-val="0">
+                                <div class="knob-indicator"></div>
+                            </div>
+                        </div>
+                        <label>BAL</label>
+                    </div>
+                    <div class="control-group">
+                        <div class="knob-container">
+                            <div class="knob orange-knob" id="knob-volume" data-min="0" data-max="2" data-val="1">
+                                <div class="knob-indicator"></div>
+                            </div>
+                        </div>
+                        <label>VOL</label>
+                    </div>
+                    <div class="control-group vu-group">
+                        <div class="vu-meter" id="vu-meter">
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment green"></div>
+                            <div class="vu-segment yellow"></div>
+                            <div class="vu-segment red"></div>
+                            <div class="vu-segment red"></div>
+                        </div>
+                        <label>VU</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="screws">
+                <div class="screw top-left"></div>
+                <div class="screw top-right"></div>
+                <div class="screw bottom-left"></div>
+                <div class="screw bottom-right"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
