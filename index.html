@@ -3,120 +3,315 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TE AUDIO MIXER</title>
+    <title>TE K.O. III · PRO SAMPLER & SEQUENCER</title>
     <link rel="stylesheet" href="styles.css">
-    <!-- Google Fonts for TE-style typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Audio Source Player -->
-        <div class="audio-source">
-            <div class="source-header">AUDIO SOURCE (SPOTIFY SIMULATOR)</div>
-            <input type="file" id="audio-upload" accept="audio/*">
-            <audio id="audio-player" controls loop></audio>
-        </div>
-
-        <!-- The Mixer Hardware UI -->
-        <div class="mixer-enclosure">
-            <!-- Top Branding -->
-            <div class="mixer-branding">
-                <span class="brand-text">◎ TE MIXER · MX-16</span>
-                <span class="brand-rev">REV. A · 2026</span>
+    <div class="desk-container">
+        <!-- EP-133 KO-III UNIT -->
+        <div class="ko-chassis">
+            
+            <!-- TOP HEADER & BRANDING -->
+            <div class="ko-header">
+                <div class="brand-left">
+                    <span class="ko-logo">◎ EP-133 // K.O. III</span>
+                    <span class="sub-logo">DYNAMIC SAMPLER & MULTI-BUS AUDIO MIXER</span>
+                </div>
+                <div class="status-right">
+                    <span class="badge">REV 3.0</span>
+                    <span class="badge live-status" id="clock-status">SYSTEM RDY</span>
+                </div>
             </div>
 
-            <div class="mixer-panel">
-                <!-- Power & IO Section -->
-                <div class="panel-section io-section">
-                    <div class="control-group">
-                        <div class="led power-led" id="power-led"></div>
-                        <label>PWR</label>
-                        <button class="toggle-switch" id="power-switch">
+            <!-- DUAL RETRO LCD SEGMENT SCREENS -->
+            <div class="ko-screen-row">
+                <!-- MAIN LCD MONITOR -->
+                <div class="ko-lcd main-lcd">
+                    <div class="lcd-glare"></div>
+                    <div class="lcd-header">
+                        <span id="lcd-mode-tag">MODE: LIVE MIX</span>
+                        <span id="lcd-target-tag">BUS: [CH1: MAIN]</span>
+                    </div>
+                    <div class="lcd-center-data">
+                        <div class="lcd-big-num" id="lcd-bpm">128</div>
+                        <div class="lcd-bpm-unit">BPM</div>
+                        <div class="lcd-bar-info">
+                            <div class="bar-step" id="lcd-bar">BAR 01.1</div>
+                            <div class="bar-tag" id="lcd-preset-tag">TRACK: FRED AGAIN.. REMIX</div>
+                        </div>
+                    </div>
+                    <div class="lcd-footer">
+                        <span id="lcd-param-1">BASS: 0.0dB</span>
+                        <span id="lcd-param-2">MID: 0.0dB</span>
+                        <span id="lcd-param-3">TREB: 0.0dB</span>
+                        <span id="lcd-param-4">VOL: 100%</span>
+                    </div>
+                </div>
+
+                <!-- 10-SEGMENT STEREO VU METERS -->
+                <div class="ko-vu-panel">
+                    <div class="vu-title">OUTPUT LEVEL (VU)</div>
+                    <div class="vu-channels">
+                        <div class="vu-column" id="vu-meter-l">
+                            <div class="vu-seg red"></div>
+                            <div class="vu-seg red"></div>
+                            <div class="vu-seg yellow"></div>
+                            <div class="vu-seg yellow"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                        </div>
+                        <div class="vu-column" id="vu-meter-r">
+                            <div class="vu-seg red"></div>
+                            <div class="vu-seg red"></div>
+                            <div class="vu-seg yellow"></div>
+                            <div class="vu-seg yellow"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                            <div class="vu-seg green"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPOTIFY / INPUT CONTROL BAR -->
+            <div class="input-hub">
+                <div class="hub-item">
+                    <span class="hub-label">SPOTIFY AUDIO INPUT</span>
+                    <div class="btn-group">
+                        <button class="ko-btn orange-btn" id="btn-spotify-capture">
+                            <span class="btn-icon">🎙️</span> CAPTURE SPOTIFY / TAB AUDIO
+                        </button>
+                        <label class="ko-btn dark-btn file-upload-label" for="audio-file">
+                            <span>📁</span> LOAD MP3 / STEM
+                            <input type="file" id="audio-file" accept="audio/*">
+                        </label>
+                    </div>
+                </div>
+                <div class="hub-item demo-item">
+                    <span class="hub-label">PRE-LOADED REMIX DEMO</span>
+                    <button class="ko-btn neon-btn" id="btn-load-demo">
+                        ⚡ PLAY "FRED AGAIN.. - DELILAH" REMIX PRESET
+                    </button>
+                </div>
+            </div>
+
+            <!-- AUDIO SOURCE PLAYER (HIDDEN AUDIO ELEMENT + PROGRESS) -->
+            <div class="player-bar" id="player-bar">
+                <audio id="audio-player" loop></audio>
+                <button class="ko-icon-btn" id="btn-play-source">▶</button>
+                <div class="waveform-progress" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                    <span class="track-title" id="track-name">NO SOURCE LOADED - SELECT SPOTIFY OR DEMO</span>
+                </div>
+                <div class="time-display" id="time-display">00:00 / 00:00</div>
+            </div>
+
+            <!-- MAIN HARDWARE CONTROLS GRID -->
+            <div class="ko-main-grid">
+                
+                <!-- SECTION 1: MASTER / POWER & TARGET BUS SELECTOR -->
+                <div class="control-card bus-card">
+                    <div class="card-title">ROUTING & POWER</div>
+                    
+                    <div class="power-row">
+                        <div class="power-led-wrap">
+                            <div class="led power-led" id="power-led"></div>
+                            <span class="tiny-label">PWR 5V</span>
+                        </div>
+                        <button class="toggle-switch on" id="power-switch">
                             <div class="toggle-nub"></div>
                         </button>
                     </div>
-                    <div class="control-group">
-                        <div class="jack" id="in-jack"></div>
-                        <label>IN</label>
+
+                    <div class="bus-toggle-section">
+                        <div class="bus-label">EQ / FX TARGET SWITCH</div>
+                        <div class="bus-toggle-switch" id="bus-switch">
+                            <button class="bus-opt active" data-bus="main">MAIN (SPOTIFY)</button>
+                            <button class="bus-opt" data-bus="pads">CUSTOM PADS</button>
+                            <button class="bus-opt" data-bus="master">MASTER ALL</button>
+                        </div>
+                        <div class="bus-desc" id="bus-desc">Currently editing: MAIN TRACK (SPOTIFY)</div>
                     </div>
-                    <div class="control-group">
-                        <div class="jack" id="out-jack"></div>
-                        <label>OUT</label>
+
+                    <!-- TRANSPORT -->
+                    <div class="transport-section">
+                        <div class="card-title">16-STEP SEQUENCER</div>
+                        <div class="transport-btns">
+                            <button class="transport-btn play-seq" id="btn-seq-play">▶ RUN</button>
+                            <button class="transport-btn stop-seq" id="btn-seq-stop">■ STOP</button>
+                            <button class="transport-btn rec-seq" id="btn-seq-rec">● REC</button>
+                            <button class="transport-btn clear-seq" id="btn-seq-clear">CLEAR</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- EQ Section -->
-                <div class="panel-section eq-section">
-                    <div class="control-group">
-                        <div class="knob-container">
-                            <div class="knob" id="knob-bass" data-min="-15" data-max="15" data-val="0">
-                                <div class="knob-indicator"></div>
+                <!-- SECTION 2: BAXANDALL ACTIVE 3-BAND EQ & FILTERS -->
+                <div class="control-card eq-card">
+                    <div class="card-title">ANALOG BAXANDALL EQ & FILTERS</div>
+                    <div class="knobs-row">
+                        <!-- BASS KNOB -->
+                        <div class="knob-cell">
+                            <div class="knob-container">
+                                <div class="knob" id="knob-bass" data-min="-15" data-max="15" data-val="0" data-default="0">
+                                    <div class="knob-indicator"></div>
+                                </div>
                             </div>
+                            <span class="knob-label">BASS (150Hz)</span>
+                            <span class="knob-value" id="val-bass">0.0 dB</span>
                         </div>
-                        <label>BASS</label>
+
+                        <!-- MID KNOB -->
+                        <div class="knob-cell">
+                            <div class="knob-container">
+                                <div class="knob" id="knob-mid" data-min="-15" data-max="15" data-val="0" data-default="0">
+                                    <div class="knob-indicator"></div>
+                                </div>
+                            </div>
+                            <span class="knob-label">MID (1.0kHz)</span>
+                            <span class="knob-value" id="val-mid">0.0 dB</span>
+                        </div>
+
+                        <!-- TREBLE KNOB -->
+                        <div class="knob-cell">
+                            <div class="knob-container">
+                                <div class="knob" id="knob-treble" data-min="-15" data-max="15" data-val="0" data-default="0">
+                                    <div class="knob-indicator"></div>
+                                </div>
+                            </div>
+                            <span class="knob-label">TREBLE (4kHz)</span>
+                            <span class="knob-value" id="val-treble">0.0 dB</span>
+                        </div>
+
+                        <!-- FILTER / LOWPASS -->
+                        <div class="knob-cell">
+                            <div class="knob-container">
+                                <div class="knob orange-knob" id="knob-filter" data-min="200" data-max="20000" data-val="20000" data-default="20000">
+                                    <div class="knob-indicator"></div>
+                                </div>
+                            </div>
+                            <span class="knob-label">LP FILTER</span>
+                            <span class="knob-value" id="val-filter">FLAT</span>
+                        </div>
+
+                        <!-- VOLUME / GAIN KNOB -->
+                        <div class="knob-cell">
+                            <div class="knob-container">
+                                <div class="knob orange-knob" id="knob-vol" data-min="0" data-max="2" data-val="1" data-default="1">
+                                    <div class="knob-indicator"></div>
+                                </div>
+                            </div>
+                            <span class="knob-label">CH GAIN</span>
+                            <span class="knob-value" id="val-vol">100%</span>
+                        </div>
                     </div>
-                    <div class="control-group">
-                        <div class="knob-container">
-                            <div class="knob" id="knob-mid" data-min="-15" data-max="15" data-val="0">
-                                <div class="knob-indicator"></div>
-                            </div>
-                        </div>
-                        <label>MID</label>
-                    </div>
-                    <div class="control-group">
-                        <div class="knob-container">
-                            <div class="knob" id="knob-treble" data-min="-15" data-max="15" data-val="0">
-                                <div class="knob-indicator"></div>
-                            </div>
-                        </div>
-                        <label>TREBLE</label>
+
+                    <!-- PERFORMANCE PUNCH-IN FX -->
+                    <div class="punch-fx-bar">
+                        <span class="fx-label">PUNCH-IN FX:</span>
+                        <button class="fx-btn" id="fx-lowpass" data-fx="lp">LOWPASS SWEEP [Z]</button>
+                        <button class="fx-btn" id="fx-repeat" data-fx="repeat">BEAT REPEAT [X]</button>
+                        <button class="fx-btn" id="fx-tape" data-fx="tape">TAPE STOP [C]</button>
+                        <button class="fx-btn" id="fx-dist" data-fx="drive">ANALOG DRIVE [V]</button>
                     </div>
                 </div>
 
-                <!-- Volume/Balance & VU Meter -->
-                <div class="panel-section master-section">
-                    <div class="control-group">
-                        <div class="knob-container">
-                            <div class="knob" id="knob-balance" data-min="-1" data-max="1" data-val="0">
-                                <div class="knob-indicator"></div>
+                <!-- SECTION 3: 4-PAD DRUM / SAMPLER INSTRUMENT (KO-III) -->
+                <div class="control-card pads-card">
+                    <div class="pads-header">
+                        <div class="card-title">4 CUSTOM INSTRUMENT PADS (K.O. III SAMPLER)</div>
+                        <div class="pad-bank-tag">BANK A · 16-BIT / 44.1kHz</div>
+                    </div>
+                    
+                    <div class="pads-grid">
+                        <!-- PAD 1 -->
+                        <div class="pad" id="pad-1" data-pad="0" data-key="1">
+                            <div class="pad-inner">
+                                <span class="pad-num">01</span>
+                                <span class="pad-name">PUNCH KICK</span>
+                                <span class="pad-key">KEY [1] / [Q]</span>
                             </div>
+                            <div class="pad-led"></div>
                         </div>
-                        <label>BAL</label>
-                    </div>
-                    <div class="control-group">
-                        <div class="knob-container">
-                            <div class="knob orange-knob" id="knob-volume" data-min="0" data-max="2" data-val="1">
-                                <div class="knob-indicator"></div>
+
+                        <!-- PAD 2 -->
+                        <div class="pad" id="pad-2" data-pad="1" data-key="2">
+                            <div class="pad-inner">
+                                <span class="pad-num">02</span>
+                                <span class="pad-name">CRISP CLAP</span>
+                                <span class="pad-key">KEY [2] / [W]</span>
                             </div>
+                            <div class="pad-led"></div>
                         </div>
-                        <label>VOL</label>
-                    </div>
-                    <div class="control-group vu-group">
-                        <div class="vu-meter" id="vu-meter">
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment green"></div>
-                            <div class="vu-segment yellow"></div>
-                            <div class="vu-segment red"></div>
-                            <div class="vu-segment red"></div>
+
+                        <!-- PAD 3 -->
+                        <div class="pad" id="pad-3" data-pad="2" data-key="3">
+                            <div class="pad-inner">
+                                <span class="pad-num">03</span>
+                                <span class="pad-name">ANALOG HAT</span>
+                                <span class="pad-key">KEY [3] / [E]</span>
+                            </div>
+                            <div class="pad-led"></div>
                         </div>
-                        <label>VU</label>
+
+                        <!-- PAD 4 -->
+                        <div class="pad pad-lead" id="pad-4" data-pad="3" data-key="4">
+                            <div class="pad-inner">
+                                <span class="pad-num">04</span>
+                                <span class="pad-name">FRED VOCAL CHOP</span>
+                                <span class="pad-key">KEY [4] / [R]</span>
+                            </div>
+                            <div class="pad-led"></div>
+                        </div>
                     </div>
+
+                    <!-- PAD SELECTOR FOR EDITING / PATTERNS -->
+                    <div class="pad-track-select">
+                        <span class="tiny-label">SELECT PAD FOR PATTERN:</span>
+                        <div class="pad-selectors">
+                            <button class="track-btn active" data-track="0">TRACK 1: KICK</button>
+                            <button class="track-btn" data-track="1">TRACK 2: CLAP</button>
+                            <button class="track-btn" data-track="2">TRACK 3: HI-HAT</button>
+                            <button class="track-btn" data-track="3">TRACK 4: VOCAL / LEAD</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 16-STEP SEQUENCER GRID -->
+            <div class="sequencer-bar">
+                <div class="seq-info">
+                    <span class="seq-label">16-STEP PATTERN MATRIX</span>
+                    <span class="seq-cur-track" id="seq-cur-track">EDITING: TRACK 1 [PUNCH KICK]</span>
+                </div>
+                <div class="steps-grid" id="steps-container">
+                    <!-- 16 steps generated dynamically in app.js -->
                 </div>
             </div>
-            
+
+            <!-- BOTTOM HARDWARE SCREWS & SERIAL -->
+            <div class="ko-footer-details">
+                <span>SYSTEM I/O: 3.5MM MINI-JACK TRS & USB-C 5V</span>
+                <span>SERIAL NO. TE-KO3-2026-UKG</span>
+            </div>
+
             <div class="screws">
                 <div class="screw top-left"></div>
                 <div class="screw top-right"></div>
                 <div class="screw bottom-left"></div>
                 <div class="screw bottom-right"></div>
             </div>
+
         </div>
     </div>
 
