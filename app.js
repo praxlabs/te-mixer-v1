@@ -28,7 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
             main: { bass: 0, mid: 0, treb: 0, filter: 20000, vol: 1.0 },
             pads: { bass: 2, mid: 1, treb: 3, filter: 20000, vol: 1.2 },
             master: { bass: 0, mid: 0, treb: 0, filter: 20000, vol: 1.0 }
-        }
+        },
+        activeKnobKey: null // Tracks current knob mapped to keyboard scroll modifier (b, m, t, f, g)
     };
 
     // --- DOM REFERENCES ---
@@ -50,7 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnSpotifyCapture = document.getElementById('btn-spotify-capture');
     const audioFileInput = document.getElementById('audio-file');
-    const btnLoadDemo = document.getElementById('btn-load-demo');
     const audioPlayer = document.getElementById('audio-player');
     const btnPlaySource = document.getElementById('btn-play-source');
     const trackName = document.getElementById('track-name');
@@ -458,53 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- FRED AGAIN.. REMIX PRESET DEMO GENERATOR ---
-    function loadFredAgainDemo() {
-        initAudioContext();
-        
-        // Generate high energy UK Garage backing chords & groove
-        trackName.textContent = "FRED AGAIN.. - DELILAH (PULL ME OUT OF THIS) [TE REMIX DEMO]";
-        lcdPresetTag.textContent = "PRESET: FRED AGAIN.. REMIX";
-        state.bpm = 132;
-        lcdBpm.textContent = '132';
-
-        // Load UK Garage standard syncopated patterns
-        state.patterns = [
-            [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0], // Kick
-            [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1], // Clap
-            [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1], // UKG 16th Hats
-            [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0]  // Vocal Chops
-        ];
-
-        renderSequencerGrid();
-        startSequencer();
-
-        // Synthesize backing harmonic pad chords
-        playBackingGarageChords();
-    }
-
-    function playBackingGarageChords() {
-        if (!ctx) return;
-        const chordOsc = ctx.createOscillator();
-        const chordGain = ctx.createGain();
-        const chordFilter = ctx.createBiquadFilter();
-
-        chordOsc.type = 'triangle';
-        chordOsc.frequency.setValueAtTime(155.56, ctx.currentTime); // Eb minor
-
-        chordFilter.type = 'lowpass';
-        chordFilter.frequency.value = 600;
-
-        chordGain.gain.setValueAtTime(0.35, ctx.currentTime);
-
-        chordOsc.connect(chordFilter);
-        chordFilter.connect(chordGain);
-        chordGain.connect(mainBus.in);
-
-        chordOsc.start();
-        synthAudioNodes.push({ osc: chordOsc, gain: chordGain });
-    }
-
     // --- MULTI-BUS & HARDWARE KNOBS BINDING ---
     function updateKnobUI() {
         const cur = state.busSettings[state.activeBus];
@@ -553,7 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateKnobUI();
     }
 
-    // --- SETUP KNOB DRAGGING ---
+    // --- SETUP KNOB DRAGGING & WHEEL SCROLLING ---
     const knobs = document.querySelectorAll('.knob');
     knobs.forEach(knob => {
         let isDragging = false;
@@ -565,6 +518,30 @@ document.addEventListener('DOMContentLoaded', () => {
             startY = e.clientY;
             document.body.style.cursor = 'ns-resize';
         });
+
+        // Hover direct scroll support
+        knob.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            initAudioContext();
+            const min = parseFloat(knob.getAttribute('data-min'));
+            const max = parseFloat(knob.getAttribute('data-max'));
+            let val = parseFloat(knob.getAttribute('data-val'));
+            const range = max - min;
+            
+            // Adjust value depending on scroll direction
+            val += (e.deltaY > 0 ? -1 : 1) * (range * 0.05);
+            if (val < min) val = min;
+            if (val > max) val = max;
+
+            let paramKey = 'bass';
+            if (knob.id === 'knob-bass') paramKey = 'bass';
+            if (knob.id === 'knob-mid') paramKey = 'mid';
+            if (knob.id === 'knob-treble') paramKey = 'treb';
+            if (knob.id === 'knob-filter') paramKey = 'filter';
+            if (knob.id === 'knob-vol') paramKey = 'vol';
+
+            applyParamToActiveBus(paramKey, val);
+        }, { passive: false });
 
         window.addEventListener('mousemove', (e) => {
             if (!isDragging) return;
@@ -597,45 +574,104 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --- PUNCH-IN PERFORMANCE FX ---
-    fxButtons.forEach(btn => {
-        const fxType = btn.getAttribute('data-fx');
+    // Global scroll wheel listener for key modifiers
+    window.addEventListener('wheel', (e) => {
+        if (!state.activeKnobKey) return;
+        e.preventDefault();
+        initAudioContext();
+        
+        let knobId = 'knob-bass';
+        if (state.activeKnobKey === 'bass') knobId = 'knob-bass';
+        if (state.activeKnobKey === 'mid') knobId = 'knob-mid';
+        if (state.activeKnobKey === 'treb') knobId = 'knob-treble';
+        if (state.activeKnobKey === 'filter') knobId = 'knob-filter';
+        if (state.activeKnobKey === 'vol') knobId = 'knob-vol';
+        
+        const knob = document.getElementById(knobId);
+        if (!knob) return;
+        
+        const min = parseFloat(knob.getAttribute('data-min'));
+        const max = parseFloat(knob.getAttribute('data-max'));
+        let val = parseFloat(knob.getAttribute('data-val'));
+        const range = max - min;
+        
+        val += (e.deltaY > 0 ? -1 : 1) * (range * 0.05);
+        if (val < min) val = min;
+        if (val > max) val = max;
+        
+        applyParamToActiveBus(state.activeKnobKey, val);
+    }, { passive: false });
 
-        const triggerFXOn = () => {
-            initAudioContext();
-            btn.classList.add('active');
-            if (fxType === 'lp') masterBus.filter.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.1);
-            if (fxType === 'drive') {
-                masterBus.bass.gain.value = 12;
-                masterBus.gain.gain.value = 1.4;
+    // --- PUNCH-IN PERFORMANCE FX ACTIONS ---
+    const fxActions = {
+        lp: {
+            on: () => {
+                initAudioContext();
+                document.getElementById('fx-lowpass').classList.add('active');
+                if (masterBus && masterBus.filter) {
+                    masterBus.filter.frequency.cancelScheduledValues(ctx.currentTime);
+                    masterBus.filter.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.1);
+                }
+            },
+            off: () => {
+                document.getElementById('fx-lowpass').classList.remove('active');
+                if (ctx && masterBus && masterBus.filter) {
+                    masterBus.filter.frequency.cancelScheduledValues(ctx.currentTime);
+                    masterBus.filter.frequency.exponentialRampToValueAtTime(20000, ctx.currentTime + 0.2);
+                }
             }
-            if (fxType === 'tape') {
-                audioPlayer.playbackRate = 0.5;
-                if (masterBus.gain) masterBus.gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-            }
-            if (fxType === 'repeat') {
-                // Beat repeat stutter
+        },
+        repeat: {
+            on: () => {
+                initAudioContext();
+                document.getElementById('fx-repeat').classList.add('active');
                 triggerInstrument(0);
                 triggerInstrument(3);
+            },
+            off: () => {
+                document.getElementById('fx-repeat').classList.remove('active');
             }
-        };
-
-        const triggerFXOff = () => {
-            btn.classList.remove('active');
-            if (fxType === 'lp') masterBus.filter.frequency.exponentialRampToValueAtTime(20000, ctx.currentTime + 0.2);
-            if (fxType === 'drive') {
-                masterBus.bass.gain.value = state.busSettings.master.bass;
-                masterBus.gain.gain.value = state.busSettings.master.vol;
-            }
-            if (fxType === 'tape') {
+        },
+        tape: {
+            on: () => {
+                initAudioContext();
+                document.getElementById('fx-tape').classList.add('active');
+                audioPlayer.playbackRate = 0.5;
+                if (masterBus && masterBus.gain) {
+                    masterBus.gain.gain.cancelScheduledValues(ctx.currentTime);
+                    masterBus.gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                }
+            },
+            off: () => {
+                document.getElementById('fx-tape').classList.remove('active');
                 audioPlayer.playbackRate = 1.0;
-                if (masterBus.gain) masterBus.gain.gain.value = state.busSettings.master.vol;
+                if (masterBus && masterBus.gain) {
+                    masterBus.gain.gain.cancelScheduledValues(ctx.currentTime);
+                    masterBus.gain.gain.value = state.busSettings.master.vol;
+                }
             }
-        };
+        },
+        drive: {
+            on: () => {
+                initAudioContext();
+                document.getElementById('fx-dist').classList.add('active');
+                if (masterBus && masterBus.bass) masterBus.bass.gain.value = 12;
+                if (masterBus && masterBus.gain) masterBus.gain.gain.value = 1.4;
+            },
+            off: () => {
+                document.getElementById('fx-dist').classList.remove('active');
+                if (masterBus && masterBus.bass) masterBus.bass.gain.value = state.busSettings.master.bass;
+                if (masterBus && masterBus.gain) masterBus.gain.gain.value = state.busSettings.master.vol;
+            }
+        }
+    };
 
-        btn.addEventListener('mousedown', triggerFXOn);
-        btn.addEventListener('mouseup', triggerFXOff);
-        btn.addEventListener('mouseleave', triggerFXOff);
+    // UI Performance buttons bindings
+    fxButtons.forEach(btn => {
+        const fxType = btn.getAttribute('data-fx');
+        btn.addEventListener('mousedown', () => fxActions[fxType].on());
+        btn.addEventListener('mouseup', () => fxActions[fxType].off());
+        btn.addEventListener('mouseleave', () => fxActions[fxType].off());
     });
 
     // --- RENDER 16-STEP SEQUENCER UI ---
@@ -752,13 +788,49 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
         const key = e.key.toLowerCase();
+        
+        // Pad triggers
         if (key === '1' || key === 'q') triggerInstrument(0);
         if (key === '2' || key === 'w') triggerInstrument(1);
         if (key === '3' || key === 'e') triggerInstrument(2);
         if (key === '4' || key === 'r') triggerInstrument(3);
+        
+        // Play/Pause sequencer
         if (key === ' ') {
             e.preventDefault();
             state.isPlaying ? stopSequencer() : startSequencer();
+        }
+
+        // Punch-in FX key presses
+        if (key === 'z') fxActions.lp.on();
+        if (key === 'x') fxActions.repeat.on();
+        if (key === 'c') fxActions.tape.on();
+        if (key === 'v') fxActions.drive.on();
+
+        // Knob key scrolling modifiers
+        if (key === 'b') state.activeKnobKey = 'bass';
+        if (key === 'm') state.activeKnobKey = 'mid';
+        if (key === 't') state.activeKnobKey = 'treb';
+        if (key === 'f') state.activeKnobKey = 'filter';
+        if (key === 'g') state.activeKnobKey = 'vol';
+    });
+
+    window.addEventListener('keyup', (e) => {
+        const key = e.key.toLowerCase();
+
+        // Punch-in FX key releases
+        if (key === 'z') fxActions.lp.off();
+        if (key === 'x') fxActions.repeat.off();
+        if (key === 'c') fxActions.tape.off();
+        if (key === 'v') fxActions.drive.off();
+
+        // Knob key releases
+        if (['b', 'm', 't', 'f', 'g'].includes(key)) {
+            if (state.activeKnobKey === 'bass' && key === 'b') state.activeKnobKey = null;
+            if (state.activeKnobKey === 'mid' && key === 'm') state.activeKnobKey = null;
+            if (state.activeKnobKey === 'treb' && key === 't') state.activeKnobKey = null;
+            if (state.activeKnobKey === 'filter' && key === 'f') state.activeKnobKey = null;
+            if (state.activeKnobKey === 'vol' && key === 'g') state.activeKnobKey = null;
         }
     });
 
@@ -775,9 +847,8 @@ document.addEventListener('DOMContentLoaded', () => {
         renderSequencerGrid();
     });
 
-    // Spotify & Demo Inputs
+    // Spotify Inputs
     btnSpotifyCapture.addEventListener('click', captureSpotifyAudio);
-    btnLoadDemo.addEventListener('click', loadFredAgainDemo);
 
     audioFileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
